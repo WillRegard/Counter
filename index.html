@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resource Downloads Counter</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: transparent;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 12px;
+    }
+
+    .counter-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 20px 28px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      max-width: 340px;
+      width: 100%;
+    }
+
+    .label-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .count {
+      font-size: 42px;
+      font-weight: 700;
+      color: #111827;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .sublabel {
+      font-size: 13px;
+      color: #6b7280;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="counter-card">
+    <div class="label-row">
+      <span class="live-dot"></span>
+      Estimated Downloads
+    </div>
+    <div class="count" id="download-count">45,363</div>
+    <div class="sublabel">Updated in real time</div>
+  </div>
+
+  <script>
+    // --- Configuration ---
+    const BASE_COUNT = 45363;
+    const BASE_DATE_UTC = Date.UTC(2026, 11, 1, 0, 0, 0); // Dec 1, 2026 (months are 0-indexed)
+    
+    // Rate options (per minute):
+    // Overall (Sept 2025 -> Dec 2026): 0.01358  (~1 every 74 min)
+    // Recent  (Jan 2026  -> Dec 2026): 0.01148  (~1 every 87 min)
+    const RATE_PER_MINUTE = 0.01358;
+    const RATE_PER_MS = RATE_PER_MINUTE / 60000;
+
+    const countEl = document.getElementById("download-count");
+
+    function updateCounter() {
+      const now = Date.now();
+      const elapsedMs = Math.max(0, now - BASE_DATE_UTC);
+      const estimatedTotal = Math.floor(BASE_COUNT + elapsedMs * RATE_PER_MS);
+      countEl.textContent = estimatedTotal.toLocaleString("en-US");
+    }
+
+    // Update immediately, then check every 10 seconds
+    updateCounter();
+    setInterval(updateCounter, 10000);
+  </script>
+</body>
+</html>
